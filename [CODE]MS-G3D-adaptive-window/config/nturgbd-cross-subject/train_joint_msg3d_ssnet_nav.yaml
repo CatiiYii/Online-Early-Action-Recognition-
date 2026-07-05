@@ -1,0 +1,104 @@
+work_dir: ./work_dir/pkummd/MS_G3D_SSNet_Nav_W128
+
+phase: train
+debug: false
+seed: 137
+
+feeder: feeders.pku_feeder_importance_adaptive_nav.Feeder
+num_worker: 4
+
+model: model.msg3d_ssnet_nav.Model
+model_args:
+  num_class: 52
+  num_point: 25
+  num_person: 2
+  num_gcn_scales: 13
+  num_g3d_scales: 6
+  graph: graph.ntu_rgb_d.AdjMatrixGraph
+  dropout: 0.3
+
+# Navigator-specific hyperparameters (see model/ssnet_nav.py and
+# main_ssnet_nav.py). over_weight biases fwd_distance training
+# toward safe (non-overshooting) stride predictions -- this is the
+# direct fix for the earlier failed hand-written adaptive-stride
+# formula, which had no such safety bias.
+# lambda_back=1.0 reproduces the proven SSNetLoss alpha exactly.
+# lambda_fwd<1.0 keeps the new adaptive-stride head from perturbing
+# the proven classification trunk; raise it later if fwd_distance
+# under-fits once classification has converged.
+lambda_back: 1.0
+lambda_fwd: 0.5
+over_weight: 2.0
+min_stride: 4
+max_stride: 128
+
+train_feeder_args:
+  data_dir: data/pkummd/Data/PKU_Skeleton_Renew
+  label_dir: data/pkummd/Label
+  length_dir: data/pkummd/Length
+  split_path: data/pkummd/Split/cross-subject.txt
+  mode: train
+  debug: false
+  label_agg: last
+  window_size: 128
+  stride: 50
+  min_window_size: 50
+  max_window_size: 128
+  min_train_stride: 50
+  max_train_stride: 128
+  motion_weight: 0.35
+  boundary_weight: 0.65
+  boundary_context: 8
+  smooth_kernel: 5
+  peak_threshold: 0.55
+  peak_prominence: 0.08
+  peak_min_distance: 8
+  peak_radius_train: 2
+  peak_sampling_mode: replace_nearest
+  min_windows_per_video: 1
+  return_fwd_distance: true
+  max_stride: 128
+  yaw: 0
+  pitch: 0
+  roll: 0
+  random_choose: false
+  random_shift: false
+  random_move: false
+  normalization: false
+
+test_feeder_args:
+  data_dir: data/pkummd/Data/PKU_Skeleton_Renew
+  label_dir: data/pkummd/Label
+  length_dir: data/pkummd/Length
+  split_path: data/pkummd/Split/cross-subject.txt
+  mode: val
+  debug: false
+  label_agg: last
+  window_size: 128
+  stride: 1
+  min_window_size: 50
+  max_window_size: 128
+  return_fwd_distance: true
+  max_stride: 128
+  random_choose: false
+  random_shift: false
+  random_move: false
+  normalization: false
+
+batch_size: 16
+forward_batch_size: 8
+test_batch_size: 16
+
+base_lr: 0.005
+optimizer: SGD
+nesterov: true
+weight_decay: 0.0005
+step: [30, 40]
+num_epoch: 50
+
+eval_start: 1
+eval_interval: 10
+save_interval: 1
+show_topk: [1, 5]
+print_log: true
+save_score: false

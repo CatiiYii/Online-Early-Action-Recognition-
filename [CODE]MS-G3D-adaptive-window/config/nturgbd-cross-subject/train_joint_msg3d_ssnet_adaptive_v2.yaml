@@ -1,0 +1,99 @@
+work_dir: ./work_dir/pkummd/msg3d_ssnet_adaptive_v2
+model_saved_name: ""
+phase: train
+save_score: false
+print_log: true
+debug: false
+assume_yes: false
+
+# Hardware
+device: [0]
+num_worker: 4
+half: false
+amp_opt_level: 1
+
+# Model
+model: model.msg3d_ssnet_adaptive.Model
+model_args:
+  num_class: 52
+  num_point: 25
+  num_person: 2
+  num_gcn_scales: 13
+  num_g3d_scales: 6
+  graph: graph.ntu_rgb_d.AdjMatrixGraph
+  in_channels: 3
+  max_window: 255
+
+# Training
+optimizer: SGD
+base_lr: 0.005
+weight_decay: 0.0005
+nesterov: true
+
+batch_size: 16
+forward_batch_size: 8
+test_batch_size: 16
+
+start_epoch: 0
+num_epoch: 50
+step: [30, 40]
+
+seed: 137
+log_interval: 100
+save_interval: 4 #1
+eval_interval: 4 #1
+eval_start: 4 #1
+show_topk: [1, 5]
+
+# Train from scratch
+weights: null
+checkpoint: null
+optimizer_states: null
+ignore_weights: []
+
+# Dataset
+feeder: feeders.pku_feeder2.Feeder
+
+train_feeder_args:
+  data_dir: /home/user/Desktop/Test/Annisa/[CCU-COE]AnnisaUswaSufia/[CODE]MS-G3D-adaptive-window/data/pkummd/Data/PKU_Skeleton_Renew
+  label_dir: /home/user/Desktop/Test/Annisa/[CCU-COE]AnnisaUswaSufia/[CODE]MS-G3D-adaptive-window/data/pkummd/Label
+  split_path: /home/user/Desktop/Test/Annisa/[CCU-COE]AnnisaUswaSufia/[CODE]MS-G3D-adaptive-window/data/pkummd/Split/cross-subject.txt
+  length_dir: /home/user/Desktop/Test/Annisa/[CCU-COE]AnnisaUswaSufia/[CODE]MS-G3D-adaptive-window/data/pkummd/Length
+
+  window_size: 255
+  stride: 50
+  mode: train
+
+  yaw: 0
+  pitch: 0
+  roll: 0
+
+  label_agg: last
+
+  random_choose: false
+  random_shift: false
+  random_move: false
+  normalization: false
+  debug: false
+
+test_feeder_args:
+  data_dir: /home/user/Desktop/Test/Annisa/[CCU-COE]AnnisaUswaSufia/[CODE]MS-G3D-adaptive-window/data/pkummd/Data/PKU_Skeleton_Renew
+  label_dir: /home/user/Desktop/Test/Annisa/[CCU-COE]AnnisaUswaSufia/[CODE]MS-G3D-adaptive-window/data/pkummd/Label
+  split_path: /home/user/Desktop/Test/Annisa/[CCU-COE]AnnisaUswaSufia/[CODE]MS-G3D-adaptive-window/data/pkummd/Split/cross-subject.txt
+  length_dir: /home/user/Desktop/Test/Annisa/[CCU-COE]AnnisaUswaSufia/[CODE]MS-G3D-adaptive-window/data/pkummd/Length
+
+  window_size: 255
+  stride: 1
+  mode: val
+
+  yaw: 0
+  pitch: 0
+  roll: 0
+
+  label_agg: last
+
+  random_choose: false
+  random_shift: false
+  random_move: false
+  normalization: false
+  debug: false

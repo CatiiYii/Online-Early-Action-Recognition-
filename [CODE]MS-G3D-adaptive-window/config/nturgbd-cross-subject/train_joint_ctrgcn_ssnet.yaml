@@ -1,0 +1,81 @@
+amp_opt_level: 1
+assume_yes: false
+# base_lr: 0.05
+base_lr: 0.005
+batch_size: 16
+checkpoint: null
+config: ./config/nturgbd-cross-subject/train_joint_ctrgcn_ssnet.yaml
+debug: false
+device: [0]
+eval_interval: 10
+eval_start: 20
+feeder: feeders.pku_feeder2.Feeder
+forward_batch_size: 8 #16
+half: false
+ignore_weights: []
+log_interval: 100
+model: model.ctrgcn_ssnet.Model
+model_args:
+  graph: graph.ntu_rgb_d.AdjMatrixGraph
+  num_class: 52
+  num_person: 2
+  num_point: 25
+  base_channels: 64
+  adaptive: true
+  dropout: 0.3
+  ssnet_hidden: 96
+  ssnet_layers: 7
+model_saved_name: ''
+nesterov: true
+num_epoch: 50
+num_worker: 4 #16
+optimizer: SGD
+optimizer_states: null
+phase: train
+print_log: true
+save_interval: 1
+save_score: false
+seed: 137
+show_topk:
+- 1
+- 5
+start_epoch: 0
+step:
+- 30
+- 40
+test_batch_size: 16
+train_feeder_args:
+  debug: false
+  data_dir: ./data/pkummd/Data/PKU_Skeleton_Renew
+  label_dir: ./data/pkummd/Label
+  split_path: ./data/pkummd/Split/cross-subject.txt
+  length_dir: ./data/pkummd/Length
+  window_size: 128
+  stride: 50
+  mode: "train"
+  yaw: 0
+  pitch: 0
+  roll: 0
+  label_agg: "last"
+  debug: False
+  random_choose: False
+  random_shift: False
+  random_move: False
+  normalization: False
+
+test_feeder_args:
+  debug: false
+  data_dir: ./data/pkummd/Data/PKU_Skeleton_Renew
+  label_dir: ./data/pkummd/Label
+  split_path: ./data/pkummd/Split/cross-subject.txt
+  length_dir: ./data/pkummd/Length
+  window_size: 128
+  stride: 1
+  mode: "val"
+  yaw: 0
+  pitch: 0
+  roll: 0
+  label_agg: "last"
+weight_decay: 0.0005
+weights: null
+work_dir: ./work_dir/pkummd/CTRGCN_SSNet_Att_Dropout_W128

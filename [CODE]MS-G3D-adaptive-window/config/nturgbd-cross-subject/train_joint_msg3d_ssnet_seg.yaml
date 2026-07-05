@@ -1,0 +1,72 @@
+work_dir: ./work_dir/pkummd/MS_G3D_SSNet_Seg_W128
+
+phase: train
+debug: false
+seed: 137
+
+feeder: feeders.pku_feeder_seg.Feeder
+num_worker: 4
+
+model: model.msg3d_ssnet_seg.Model
+model_args:
+  num_class: 52
+  num_point: 25
+  num_person: 2
+  num_gcn_scales: 13
+  num_g3d_scales: 6
+  graph: graph.ntu_rgb_d.AdjMatrixGraph
+  dropout: 0.3
+
+# MS-TCN segmentation loss. lambda_smooth controls how strongly
+# neighbouring frames are forced to agree -- the lever against
+# over-segmentation. Raise it if the model still fragments segments;
+# lower it if it over-smooths and merges distinct short actions.
+lambda_smooth: 0.15
+smooth_tau: 4.0
+# Dense-eval window step. 1 = maximum overlap-averaging (every frame
+# averaged over all covering windows), matching the baseline's dense
+# test protocol for a fair comparison -- but as slow as the baseline
+# (~num_frames model calls). Raise to 32/64 to trade a little quality
+# for a large speedup once you have the stride=1 reference numbers.
+eval_stride: 1
+
+train_feeder_args:
+  data_dir: data/pkummd/Data/PKU_Skeleton_Renew
+  label_dir: data/pkummd/Label
+  length_dir: data/pkummd/Length
+  split_path: data/pkummd/Split/cross-subject.txt
+  mode: train
+  debug: false
+  window_size: 128
+  stride: 50
+  yaw: 0
+  pitch: 0
+  roll: 0
+
+test_feeder_args:
+  data_dir: data/pkummd/Data/PKU_Skeleton_Renew
+  label_dir: data/pkummd/Label
+  length_dir: data/pkummd/Length
+  split_path: data/pkummd/Split/cross-subject.txt
+  mode: val
+  debug: false
+  window_size: 128
+  stride: 50 
+
+batch_size: 16 
+forward_batch_size: 8 
+test_batch_size: 16 
+
+base_lr: 0.005
+optimizer: SGD
+nesterov: true
+weight_decay: 0.0005
+step: [30, 40]
+num_epoch: 50
+
+eval_start: 20 
+eval_interval: 10
+save_interval: 1
+show_topk: [1, 5]
+print_log: true
+save_score: false
